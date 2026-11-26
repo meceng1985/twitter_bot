@@ -1,8 +1,13 @@
 
-name: TradingMinute Bot
+name: TradingMinute News Bot
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "0 5,9,13,17 * * *"
+
+permissions:
+  contents: write
 
 jobs:
   publish:
@@ -12,8 +17,26 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Run crypto bot (dry run)
+      - name: Run crypto news bot
         run: python main.py
         env:
           BUFFER_ACCESS_TOKEN: ${{ secrets.BUFFER_ACCESS_TOKEN }}
-          DRY_RUN: "true"
+          DRY_RUN: ${{ github.event_name != 'schedule' }}
+
+      - name: Save published article history
+        if: github.event_name == 'schedule'
+        run: |
+          if [ -f posted_articles.json ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add posted_articles.json
+
+            if ! git diff --cached --quiet; then
+              git commit -m "Update published article history"
+              git push
+            else
+              echo "No new article history to save."
+            fi
+          else
+            echo "No article history file created."
+          fi
