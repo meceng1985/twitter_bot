@@ -16,7 +16,6 @@ CHANNEL_ID = "6b08814e8541f09ecbb45907"
 DRY_RUN = os.environ.get("DRY_RUN", "true").lower() == "true"
 STATE_FILE = "posted_articles.json"
 
-# Only use names or explicit cashtags to identify assets.
 COINS = {
     "BTC": [r"\bbitcoin\b", r"\$BTC\b"],
     "ETH": [r"\bethereum\b", r"\bether\b", r"\$ETH\b"],
@@ -68,6 +67,26 @@ def detect_tickers(text):
     return found
 
 
+def make_excerpt(description):
+    description = clean_text(description)
+
+    if not description:
+        return ""
+
+    # Prefer a complete sentence.
+    match = re.search(r"^(.{1,220}?[.!?])(?:\s|$)", description)
+
+    if match:
+        return match.group(1)
+
+    # If there is no complete sentence, shorten cleanly.
+    if len(description) > 220:
+        shortened = description[:217].rsplit(" ", 1)[0]
+        return shortened + "..."
+
+    return description
+
+
 def fetch_latest_news():
     print("Fetching CoinDesk RSS news...")
 
@@ -95,9 +114,12 @@ def fetch_latest_news():
 
         try:
             published = parsedate_to_datetime(pub_date)
+
             if published.tzinfo is None:
                 published = published.replace(tzinfo=timezone.utc)
+
             published = published.astimezone(timezone.utc)
+
         except (ValueError, TypeError):
             continue
 
@@ -118,22 +140,19 @@ def fetch_latest_news():
             "tickers": tickers,
         })
 
-    candidates.sort(key=lambda article: article["published"], reverse=True)
+    candidates.sort(
+        key=lambda article: article["published"],
+        reverse=True
+    )
 
     return candidates[0] if candidates else None
 
 
 def create_post_text(article):
     title = article["title"]
-    description = article["description"]
+    excerpt = make_excerpt(article["description"])
     link = article["link"]
     tickers = article["tickers"]
-
-    # Keep the excerpt short and link readers to the original report.
-    excerpt = " ".join(description.split()[:22])
-
-    if len(excerpt) > 180:
-        excerpt = excerpt[:177].rsplit(" ", 1)[0] + "..."
 
     ticker_line = " ".join("$" + ticker for ticker in tickers)
 
@@ -146,7 +165,11 @@ def create_post_text(article):
     if excerpt:
         lines.extend(["", excerpt])
 
-    lines.extend(["", "Source: CoinDesk", link])
+    lines.extend([
+        "",
+        "Source: CoinDesk",
+        link,
+    ])
 
     if ticker_line:
         lines.extend(["", ticker_line])
@@ -225,7 +248,6 @@ def save_seen_article(guid):
     if guid not in seen:
         seen.append(guid)
 
-    # Keep the state file small.
     with open(STATE_FILE, "w", encoding="utf-8") as file:
         json.dump(seen[-200:], file, indent=2)
 
@@ -245,7 +267,13 @@ def main():
 
     print("\nSelected article:")
     print(article["title"])
-    print("\nDetected tickers:", article["tickers"] or "None")
+
+    print("\nPublished article date:")
+    print(article["published"].isoformat())
+
+    print("\nDetected tickers:")
+    print(article["tickers"] or "None")
+
     print("\nGenerated X post:\n")
     print(text)
 
@@ -254,6 +282,8 @@ def main():
         return
 
     result = publish_to_buffer(text)
+
+    # Save the article only after Buffer accepts the post.
     save_seen_article(article["guid"])
 
     print("\nSuccessfully sent to Buffer.")
