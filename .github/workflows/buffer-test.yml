@@ -1,18 +1,19 @@
 
-name: Test Buffer Connection
+name: TradingMinute Bot
 
 on:
   workflow_dispatch:
 
 jobs:
-  test:
+  publish:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Get repository files
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Run Buffer connection test
+      - name: Run crypto bot (dry run)
         run: python main.py
         env:
           BUFFER_ACCESS_TOKEN: ${{ secrets.BUFFER_ACCESS_TOKEN }}
+          DRY_RUN: "true"
