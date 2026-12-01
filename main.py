@@ -1,4 +1,3 @@
-
 import json
 import os
 import re
@@ -31,6 +30,8 @@ COINS = {
     "LTC": [r"\blitecoin\b", r"\$LTC\b"],
     "SUI": [r"\bsui\b", r"\$SUI\b"],
     "TON": [r"\btoncoin\b", r"\$TON\b"],
+    "ZEC": [r"\bzcash\b", r"\$ZEC\b"],
+    "KMD": [r"\bkomodo\b", r"\$KMD\b"],
 }
 
 
@@ -60,15 +61,20 @@ def get_seen_articles():
 def detect_tickers(text):
     found = []
 
-    # Detect configured coin names and known cashtags.
+    # Detect configured coin names and tickers.
     for ticker, patterns in COINS.items():
         if any(re.search(pattern, text, re.IGNORECASE) for pattern in patterns):
             found.append(ticker)
 
-    # Detect $TICKER directly, even when it isn't in COINS.
-    for ticker in re.findall(r"(?<!\w)\$([A-Za-z][A-Za-z0-9]{1,9})\b", text):
+    # Also detect cashtags not listed in COINS, such as $KMD.
+    cashtags = re.findall(
+        r"(?<!\w)\$([A-Za-z][A-Za-z0-9]{0,9})\b",
+        text
+    )
+
+    for ticker in cashtags:
         ticker = ticker.upper()
-        if ticker not found:
+        if ticker not in found:
             found.append(ticker)
 
     return found
@@ -199,7 +205,9 @@ def create_post_text(article):
         text = prefix + title + "\n\n" + excerpt + footer
 
     if len(text) > MAX_POST_LENGTH:
-        raise ValueError(f"Generated post is {len(text)} characters, over the limit.")
+        raise ValueError(
+            f"Generated post is {len(text)} characters, over the limit."
+        )
 
     return text
 
