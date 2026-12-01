@@ -60,8 +60,15 @@ def get_seen_articles():
 def detect_tickers(text):
     found = []
 
+    # Detect configured coin names and known cashtags.
     for ticker, patterns in COINS.items():
         if any(re.search(pattern, text, re.IGNORECASE) for pattern in patterns):
+            found.append(ticker)
+
+    # Detect $TICKER directly, even when it isn't in COINS.
+    for ticker in re.findall(r"(?<!\w)\$([A-Za-z][A-Za-z0-9]{1,9})\b", text):
+        ticker = ticker.upper()
+        if ticker not found:
             found.append(ticker)
 
     return found
