@@ -148,35 +148,53 @@ def fetch_latest_news():
     return candidates[0] if candidates else None
 
 
+MAX_POST_LENGTH = 280
+
+
+def shorten_text(text, limit):
+    if len(text) <= limit:
+        return text
+    if limit <= 3:
+        return text[:limit]
+
+    shortened = text[:limit - 3].rsplit(" ", 1)[0].rstrip()
+    if not shortened:
+        shortened = text[:limit - 3].rstrip()
+
+    return shortened + "..."
+
+
 def create_post_text(article):
-    title = article["title"]
+    title = clean_text(article["title"])
     excerpt = make_excerpt(article["description"])
     link = article["link"]
     tickers = article["tickers"]
 
     ticker_line = " ".join("$" + ticker for ticker in tickers)
 
-    lines = [
-        "CRYPTO NEWS",
-        "",
-        title,
-    ]
-
-    if excerpt:
-        lines.extend(["", excerpt])
-
-    lines.extend([
-        "",
-        "Source: CoinDesk",
-        link,
-    ])
-
+    footer = "\n\nSource: CoinDesk\n" + link
     if ticker_line:
-        lines.extend(["", ticker_line])
+        footer += "\n\n" + ticker_line
+    footer += "\n#CryptoNews"
 
-    lines.append("#CryptoNews")
+    prefix = "CRYPTO NEWS\n\n"
 
-    return "\n".join(lines)
+    title_limit = MAX_POST_LENGTH - len(prefix) - len(footer)
+    if title_limit < 1:
+        raise ValueError("The link and fixed post text are too long to fit.")
+
+    title = shorten_text(title, title_limit)
+    text = prefix + title + footer
+
+    excerpt_limit = MAX_POST_LENGTH - len(text) - 2
+    if excerpt and excerpt_limit > 0:
+        excerpt = shorten_text(excerpt, excerpt_limit)
+        text = prefix + title + "\n\n" + excerpt + footer
+
+    if len(text) > MAX_POST_LENGTH:
+        raise ValueError(f"Generated post is {len(text)} characters, over the limit.")
+
+    return text
 
 
 def publish_to_buffer(text):
