@@ -29,7 +29,6 @@ SOURCE_FEEDS = [
         "url": "https://www.cnbc.com/id/15839135/device/rss/rss.html",
         "topic": "stocks",
         "format": "COMPANY & SECTOR WATCH",
-        "format": "COMPANY & SECTOR WATCH",
     },
     {
         "name": "Federal Reserve",
@@ -41,6 +40,7 @@ SOURCE_FEEDS = [
         "name": "SEC",
         "url": "https://www.sec.gov/news/pressreleases.rss",
         "topic": "stocks",
+        "format": "COMPANY & SECTOR WATCH",
     },
     {
         "name": "CoinDesk",
