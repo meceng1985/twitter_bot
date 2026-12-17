@@ -1,7 +1,7 @@
-
-name: TradingMinute News Bot
+name: TradingMinute Markets & Economics Bot
 
 on:
+  pull_request:
   workflow_dispatch:
   schedule:
     - cron: "0 5,9,13,17 * * *"
@@ -17,11 +17,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Run crypto news bot
+      - name: Run markets and economics bot
         run: python main.py
         env:
           BUFFER_ACCESS_TOKEN: ${{ secrets.BUFFER_ACCESS_TOKEN }}
-          DRY_RUN: "false"
+          DRY_RUN: ${{ github.event_name == 'schedule' && 'false' || 'true' }}
 
       - name: Save published article history
         if: github.event_name == 'schedule'
