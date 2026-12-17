@@ -1,5 +1,4 @@
-
-name: TradingMinute News Bot
+name: TradingMinute Markets & Economics Bot
 
 on:
   workflow_dispatch:
@@ -17,7 +16,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Run crypto news bot
+      - name: Run markets and economics bot
         run: python main.py
         env:
           BUFFER_ACCESS_TOKEN: ${{ secrets.BUFFER_ACCESS_TOKEN }}
