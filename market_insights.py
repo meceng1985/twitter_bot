@@ -93,8 +93,34 @@ def yoy_change(points, key):
     return (points[key] / points[prior] - 1) * 100
 
 
-def percent_points(value):
-    return f"{value:+.1f}"
+def sparkline(values):
+    """Compact 12-point relative trend for an X text post."""
+    values = values[-12:]
+    if len(values) < 2:
+        return "n/a"
+    low, high = min(values), max(values)
+    levels = "▁▂▃▄▅▆▇█"
+    if high == low:
+        return levels[3] * len(values)
+    return "".join(
+        levels[round((value - low) / (high - low) * (len(levels) - 1))]
+        for value in values
+    )
+
+
+def yoy_series(points):
+    values = []
+    for key in sorted(points):
+        try:
+            values.append(yoy_change(points, key))
+        except ValueError:
+            continue
+    return values[-12:]
+
+
+def source_note():
+    retrieved = datetime.now(timezone.utc).strftime("%d %b %Y")
+    return f"BLS data retrieved {retrieved}; BLS.gov cannot vouch for this analysis. {BLS_SOURCE}"
 
 
 def x_character_count(text):
@@ -127,9 +153,9 @@ def build_chart_post(data):
         post = (
             f"ONE CHART, ONE INSIGHT\\n"
             f"US CPI: {current:.1f}% YoY in {month_label(key)}{movement}.\\n"
-            f"Inflation measures how fast prices rise—not whether prices are falling.\\n"
-            f"BLS: {BLS_SOURCE}\\n"
-            f"#CPI #Inflation #Markets"
+            f"12m trend: {sparkline(yoy_series(points))} (low → high).\\n"
+            f"Inflation is the pace of price rises, not the price level.\\n"
+            f"{source_note()}\\n#CPI #Inflation #Markets"
         )
         return trim_to_limit(post), f"chart:CPI:{key[0]}-{key[1]:02d}"
 
@@ -148,9 +174,9 @@ def build_chart_post(data):
         post = (
             f"ONE CHART, ONE INSIGHT\\n"
             f"US unemployment: {current:.1f}% in {month_label(key)}{comparison}.\\n"
-            f"One monthly reading is a signal, not a verdict on the labour market.\\n"
-            f"BLS: {BLS_SOURCE}\\n"
-            f"#Jobs #Economics #Markets"
+            f"12m trend: {sparkline(list(points.values()))} (low → high).\\n"
+            f"One monthly reading is a signal, not a verdict.\\n"
+            f"{source_note()}\\n#Jobs #Economics #Markets"
         )
         return trim_to_limit(post), f"chart:UNEMPLOYMENT:{key[0]}-{key[1]:02d}"
 
@@ -177,19 +203,18 @@ def build_contrarian_post(data):
     key = common[-1]
     inflation = yoy_change(cpi, key)
     wage_growth = yoy_change(wages, key)
-    gap = wage_growth - inflation
+    gap = round(round(wage_growth, 1) - round(inflation, 1), 1)
 
     if gap >= 0:
-        interpretation = f"That is a {gap:.1f} pp real-pay tailwind on this narrow measure."
+        interpretation = f"Hourly pay outpaced prices by {gap:.1f} pp on this aggregate comparison."
     else:
-        interpretation = f"That is a {abs(gap):.1f} pp real-pay squeeze on this narrow measure."
+        interpretation = f"Hourly pay trailed prices by {abs(gap):.1f} pp on this aggregate comparison."
 
     post = (
         f"THE CONTRARIAN VIEW\\n"
-        f"US hourly pay grew {wage_growth:.1f}% YoY in {month_label(key)}; CPI rose {inflation:.1f}%.\\n"
+        f"US hourly pay: +{wage_growth:.1f}% YoY vs CPI +{inflation:.1f}% ({month_label(key)}).\\n"
         f"{interpretation} Not every household experiences the average.\\n"
-        f"BLS: {BLS_SOURCE}\\n"
-        f"#Wages #Inflation #Economics"
+        f"{source_note()}\\n#Wages #Inflation #Economics"
     )
     return trim_to_limit(post), f"contrarian:WAGES_CPI:{key[0]}-{key[1]:02d}"
 
