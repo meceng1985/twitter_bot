@@ -22,16 +22,20 @@ SOURCE_FEEDS = [
         "name": "CNBC Top News",
         "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html",
         "topic": "markets",
+        "format": "DAILY MARKET SETUP",
     },
     {
         "name": "CNBC Finance",
         "url": "https://www.cnbc.com/id/15839135/device/rss/rss.html",
         "topic": "stocks",
+        "format": "COMPANY & SECTOR WATCH",
+        "format": "COMPANY & SECTOR WATCH",
     },
     {
         "name": "Federal Reserve",
         "url": "https://www.federalreserve.gov/feeds/press_all.xml",
         "topic": "economics",
+        "format": "MACRO CONNECTION",
     },
     {
         "name": "SEC",
@@ -42,6 +46,7 @@ SOURCE_FEEDS = [
         "name": "CoinDesk",
         "url": "https://www.coindesk.com/arc/outboundfeeds/rss/",
         "topic": "crypto",
+        "format": "DIGITAL ASSETS WATCH",
     },
 ]
 
@@ -191,6 +196,7 @@ def fetch_latest_news():
                     "published": published,
                     "source": feed["name"],
                     "topic": feed["topic"],
+                    "format": feed["format"],
                     "tickers": detect_tickers(title, description),
                 })
         except Exception as error:
@@ -240,7 +246,7 @@ def create_post_text(article):
     tags.extend(topic_hashtags(article))
     tags = list(dict.fromkeys(tags))
 
-    header = "MARKET BRIEF"
+    header = article.get("format", "MARKET BRIEF")
     source_line = f"Source: {article['source']}\n{link}"
     footer = "\n\n" + " ".join(tags)
 
@@ -355,6 +361,7 @@ def main():
     print("\nSource:", article["source"])
     print("Published:", article["published"].isoformat())
     print("Topic:", article["topic"])
+    print("Series:", article["format"])
     print("Detected tickers:", article["tickers"] or "None")
     print("\nGenerated X post:\n")
     print(text)
