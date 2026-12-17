@@ -159,7 +159,7 @@ def observation_pair(records):
 
 def source_note():
     retrieved = datetime.now(timezone.utc).strftime("%d %b %Y")
-    return f"US Treasury data, retrieved {retrieved}: {TREASURY_SOURCE}"
+    return f"Treasury {retrieved}: {TREASURY_SOURCE}"
 
 
 def build_chart_post(records):
@@ -176,7 +176,7 @@ def build_chart_post(records):
         f"ONE CHART, ONE INSIGHT\n"
         f"US 10Y Treasury yield: {latest['ten_year']:.2f}% on {latest['date'].strftime('%d %b')}.\n"
         f"{comparison}. 12-session trend: {sparkline(values)} (low → high).\n"
-        f"Long yields influence borrowing costs and asset valuations.\n"
+        f"10Y yields affect borrowing costs and valuations.\n"
         f"{source_note()}\n#Bonds #Rates #Markets"
     )
     return check_x_limit(post), f"chart:10Y:{latest['date'].isoformat()}"
@@ -201,7 +201,7 @@ def build_contrarian_post(records):
         f"THE CONTRARIAN VIEW\n"
         f"US 2s10s spread: {latest_spread:+.0f} bp; {movement} over 20 sessions.\n"
         f"10Y moved {ten_year_change:+} bp; 2Y moved {two_year_change:+} bp. "
-        f"The curve can tell a more nuanced story than 'rates up/down'.\n"
+        f"One 'rates up/down' headline misses this split.\n"
         f"{source_note()}\n#Bonds #Rates #Macro #Markets"
     )
     return check_x_limit(post), f"contrarian:2S10S:{latest['date'].isoformat()}"
