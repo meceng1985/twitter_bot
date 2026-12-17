@@ -139,7 +139,7 @@ def sparkline(values):
 
 
 def x_character_count(text):
-    return len(re.sub(r"https?://\\S+", "X" * 23, text))
+    return len(re.sub(r"https?://\S+", "X" * 23, text))
 
 
 def check_x_limit(text):
