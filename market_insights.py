@@ -206,14 +206,14 @@ def build_contrarian_post(data):
     gap = round(round(wage_growth, 1) - round(inflation, 1), 1)
 
     if gap >= 0:
-        interpretation = f"Hourly pay outpaced prices by {gap:.1f} pp on this aggregate comparison."
+        interpretation = f"Pay outpaced prices by {gap:.1f} pp; aggregate data, not household outcomes."
     else:
-        interpretation = f"Hourly pay trailed prices by {abs(gap):.1f} pp on this aggregate comparison."
+        interpretation = f"Pay trailed prices by {abs(gap):.1f} pp; aggregate data, not household outcomes."
 
     post = (
         f"THE CONTRARIAN VIEW\n"
         f"US hourly pay: +{wage_growth:.1f}% YoY vs CPI +{inflation:.1f}% ({month_label(key)}).\n"
-        f"{interpretation} Not every household experiences the average.\n"
+        f"{interpretation}\n"
         f"{source_note()}\n#Wages #Inflation #Economics"
     )
     return trim_to_limit(post), f"contrarian:WAGES_CPI:{key[0]}-{key[1]:02d}"
