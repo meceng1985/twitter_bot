@@ -1,100 +1,130 @@
 import argparse
 import json
 import os
+import re
 import sys
 import urllib.request
+import xml.etree.ElementTree as ET
 from datetime import date, datetime, timezone
 
-BLS_URL = "https://api.bls.gov/publicAPI/v1/timeseries/data/"
-BLS_SOURCE = "https://www.bls.gov/data/"
+TREASURY_XML = (
+    "https://home.treasury.gov/resource-center/data-chart-center/"
+    "interest-rates/pages/xml"
+)
+TREASURY_SOURCE = (
+    "https://home.treasury.gov/resource-center/data-chart-center/"
+    "interest-rates/TextView?type=daily_treasury_yield_curve"
+)
 BUFFER_API = "https://api.buffer.com"
 BUFFER_TOKEN = os.environ.get("BUFFER_ACCESS_TOKEN")
 BUFFER_CHANNEL_ID = "6b08814e8541f09ecbb45907"
 STATE_FILE = "posted_insights.json"
 MAX_POST_LENGTH = 280
 
-SERIES = {
-    "CPI": "CUSR0000SA0",
-    "UNEMPLOYMENT": "LNS14000000",
-    "HOURLY_EARNINGS": "CES0500000003",
-}
+ATOM_NS = "{http://www.w3.org/2005/Atom}"
+PROPERTIES_NS = "{http://schemas.microsoft.com/ado/2007/08/dataservices/metadata}"
 
 
-def http_request(url, data=None, headers=None):
+def fetch_url(url):
     request = urllib.request.Request(
         url,
-        data=data,
-        headers=headers or {"User-Agent": "TradingMinute/1.0", "Accept": "*/*"},
-        method="POST" if data is not None else "GET",
+        headers={
+            "User-Agent": "TradingMinute/1.0",
+            "Accept": "application/atom+xml, application/xml, text/xml",
+        },
     )
     with urllib.request.urlopen(request, timeout=30) as response:
         return response.read()
 
 
-def period_key(item):
-    period = item.get("period", "")
-    if not period.startswith("M") or period == "M13":
+def parse_treasury_date(value):
+    value = (value or "").strip()
+    if value.startswith("datetime'") and value.endswith("'"):
+        value = value[len("datetime'"):-1]
+    return date.fromisoformat(value[:10])
+
+
+def parse_rate(value):
+    if value is None:
         return None
+    value = value.strip()
+    if not value or value.lower() == "null":
+        return None
+    value = value.rstrip("dDfFmM")
     try:
-        return int(item["year"]), int(period[1:])
-    except (ValueError, KeyError):
+        return float(value)
+    except ValueError:
         return None
 
 
-def fetch_bls_series():
+def parse_treasury_feed(xml_data):
+    root = ET.fromstring(xml_data)
+    records = []
+    for entry in root.findall(f"{ATOM_NS}entry"):
+        properties = entry.find(f".//{PROPERTIES_NS}properties")
+        if properties is None:
+            continue
+        fields = {
+            child.tag.rsplit("}", 1)[-1]: child.text
+            for child in list(properties)
+        }
+        observation_date = fields.get("NEW_DATE")
+        if not observation_date:
+            continue
+        try:
+            day = parse_treasury_date(observation_date)
+        except ValueError:
+            continue
+
+        two_year = parse_rate(fields.get("BC_2YEAR"))
+        ten_year = parse_rate(fields.get("BC_10YEAR"))
+        if two_year is None or ten_year is None:
+            continue
+        records.append({
+            "date": day,
+            "two_year": two_year,
+            "ten_year": ten_year,
+        })
+    return records
+
+
+def fetch_treasury_history():
     current_year = datetime.now(timezone.utc).year
-    payload = {
-        "seriesid": list(SERIES.values()),
-        "startyear": str(current_year - 2),
-        "endyear": str(current_year),
-    }
-    raw = http_request(
-        BLS_URL,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "User-Agent": "TradingMinute/1.0",
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-        },
+    records = []
+    errors = []
+    for year in (current_year - 1, current_year):
+        url = (
+            f"{TREASURY_XML}?data=daily_treasury_yield_curve"
+            f"&field_tdr_date_value={year}"
+        )
+        try:
+            records.extend(parse_treasury_feed(fetch_url(url)))
+        except Exception as error:
+            errors.append(f"{year}: {error}")
+
+    # Do not silently generate a post from stale or partial data.
+    records = sorted(
+        {record["date"]: record for record in records}.values(),
+        key=lambda record: record["date"],
     )
-    response = json.loads(raw.decode("utf-8"))
-    if response.get("status") != "REQUEST_SUCCEEDED":
-        raise RuntimeError("BLS API request failed: " + str(response.get("message", response)))
-
-    output = {}
-    for series in response.get("Results", {}).get("series", []):
-        points = {}
-        for item in series.get("data", []):
-            key = period_key(item)
-            if key is None:
-                continue
-            try:
-                points[key] = float(item["value"])
-            except (ValueError, KeyError, TypeError):
-                continue
-        if points:
-            output[series["seriesID"]] = dict(sorted(points.items()))
-    missing = [series_id for series_id in SERIES.values() if series_id not in output]
-    if missing:
-        raise RuntimeError("BLS returned no usable observations for: " + ", ".join(missing))
-    return output
-
-
-def month_label(key):
-    year, month = key
-    return date(year, month, 1).strftime("%b %Y")
-
-
-def yoy_change(points, key):
-    year, month = key
-    prior = (year - 1, month)
-    if prior not in points or points[prior] == 0:
-        raise ValueError("No matching year-ago observation for " + month_label(key))
-    return (points[key] / points[prior] - 1) * 100
+    if len(records) < 2:
+        raise RuntimeError(
+            "Could not retrieve enough official Treasury yield observations. "
+            + "; ".join(errors)
+        )
+    latest_age = (date.today() - records[-1]["date"]).days
+    if latest_age > 7:
+        raise RuntimeError(
+            f"Latest Treasury observation is {latest_age} days old; refusing to post stale data."
+        )
+    print("Treasury observations:", len(records))
+    print("Latest observation:", records[-1]["date"].isoformat())
+    if errors:
+        print("Older-year feed warning:", "; ".join(errors))
+    return records
 
 
 def sparkline(values):
-    """Compact 12-point relative trend for an X text post."""
     values = values[-12:]
     if len(values) < 2:
         return "n/a"
@@ -108,115 +138,74 @@ def sparkline(values):
     )
 
 
-def yoy_series(points):
-    values = []
-    for key in sorted(points):
-        try:
-            values.append(yoy_change(points, key))
-        except ValueError:
-            continue
-    return values[-12:]
+def x_character_count(text):
+    return len(re.sub(r"https?://\S+", "X" * 23, text))
+
+
+def check_x_limit(text):
+    count = x_character_count(text)
+    if count > MAX_POST_LENGTH:
+        raise ValueError(
+            f"Insight is {count} weighted characters; X limit is {MAX_POST_LENGTH}."
+        )
+    return text
+
+
+def observation_pair(records):
+    latest = records[-1]
+    previous = records[-21] if len(records) >= 21 else records[0]
+    return latest, previous
 
 
 def source_note():
     retrieved = datetime.now(timezone.utc).strftime("%d %b %Y")
-    return f"BLS {retrieved}; BLS.gov cannot vouch for analysis. {BLS_SOURCE}"
+    return f"Treasury {retrieved}: {TREASURY_SOURCE}"
 
 
-def x_character_count(text):
-    import re
-    return len(re.sub(r"https?://\\S+", "X" * 23, text))
-
-
-def trim_to_limit(text):
-    if x_character_count(text) <= MAX_POST_LENGTH:
-        return text
-    raise ValueError(
-        f"Insight is {x_character_count(text)} weighted characters; X limit is {MAX_POST_LENGTH}."
+def build_chart_post(records):
+    latest, previous = observation_pair(records)
+    change_bps = round((latest["ten_year"] - previous["ten_year"]) * 100)
+    direction = "up" if change_bps > 0 else "down" if change_bps < 0 else "unchanged"
+    comparison = (
+        f"{abs(change_bps)} bp {direction} over 20 sessions"
+        if len(records) >= 21
+        else f"{abs(change_bps)} bp {direction} since the first available session"
     )
-
-
-def build_chart_post(data):
-    today_index = date.today().toordinal() % 3
-    metric_order = ["CPI", "UNEMPLOYMENT", "HOURLY_EARNINGS"]
-    metric = metric_order[today_index]
-
-    if metric == "CPI":
-        points = data[SERIES["CPI"]]
-        key = max(points)
-        current = yoy_change(points, key)
-        prior_key = (key[0], key[1] - 1) if key[1] > 1 else (key[0] - 1, 12)
-        prior = yoy_change(points, prior_key) if prior_key in points else None
-        movement = ""
-        if prior is not None:
-            movement = f", {abs(current - prior):.1f} pp {'up' if current > prior else 'down'} m/m"
-        post = (
-            f"ONE CHART, ONE INSIGHT\n"
-            f"US CPI: {current:.1f}% YoY in {month_label(key)}{movement}.\n"
-            f"12m trend: {sparkline(yoy_series(points))} (low → high).\n"
-            f"Inflation is the pace of price rises, not the price level.\n"
-            f"{source_note()}\n#CPI #Inflation #Markets"
-        )
-        return trim_to_limit(post), f"chart:CPI:{key[0]}-{key[1]:02d}"
-
-    if metric == "UNEMPLOYMENT":
-        points = data[SERIES["UNEMPLOYMENT"]]
-        key = max(points)
-        current = points[key]
-        prior_key = (key[0], key[1] - 3)
-        if prior_key[1] <= 0:
-            prior_key = (prior_key[0] - 1, prior_key[1] + 12)
-        prior = points.get(prior_key)
-        comparison = ""
-        if prior is not None:
-            delta = current - prior
-            comparison = f", {abs(delta):.1f} pp {'up' if delta > 0 else 'down'} vs 3 months earlier"
-        post = (
-            f"ONE CHART, ONE INSIGHT\n"
-            f"US unemployment: {current:.1f}% in {month_label(key)}{comparison}.\n"
-            f"12m trend: {sparkline(list(points.values()))} (low → high).\n"
-            f"One monthly reading is a signal, not a verdict.\n"
-            f"{source_note()}\n#Jobs #Economics #Markets"
-        )
-        return trim_to_limit(post), f"chart:UNEMPLOYMENT:{key[0]}-{key[1]:02d}"
-
-    points = data[SERIES["HOURLY_EARNINGS"]]
-    key = max(points)
-    current = yoy_change(points, key)
+    values = [record["ten_year"] for record in records[-12:]]
     post = (
         f"ONE CHART, ONE INSIGHT\n"
-        f"US hourly earnings: +{current:.1f}% YoY in {month_label(key)}.\n"
-        f"12m trend: {sparkline(yoy_series(points))} (low → high).\n"
-        f"Nominal pay is not every household's purchasing power.\n"
-        f"{source_note()}\n#Wages #Economics #Markets"
+        f"US 10Y Treasury yield: {latest['ten_year']:.2f}% on {latest['date'].strftime('%d %b')}.\n"
+        f"{comparison}. 12-session trend: {sparkline(values)} (low → high).\n"
+        f"10Y yields affect borrowing costs and valuations.\n"
+        f"{source_note()}\n#Bonds #Rates #Markets"
     )
-    return trim_to_limit(post), f"chart:HOURLY_EARNINGS:{key[0]}-{key[1]:02d}"
+    return check_x_limit(post), f"chart:10Y:{latest['date'].isoformat()}"
 
 
-def build_contrarian_post(data):
-    cpi = data[SERIES["CPI"]]
-    wages = data[SERIES["HOURLY_EARNINGS"]]
-    common = sorted(set(cpi).intersection(wages))
-    if not common:
-        raise RuntimeError("No overlapping CPI and wage observations from BLS.")
+def build_contrarian_post(records):
+    latest, previous = observation_pair(records)
+    latest_spread = (latest["ten_year"] - latest["two_year"]) * 100
+    previous_spread = (previous["ten_year"] - previous["two_year"]) * 100
+    spread_change = round(latest_spread - previous_spread)
+    ten_year_change = round((latest["ten_year"] - previous["ten_year"]) * 100)
+    two_year_change = round((latest["two_year"] - previous["two_year"]) * 100)
 
-    key = common[-1]
-    inflation = yoy_change(cpi, key)
-    wage_growth = yoy_change(wages, key)
-    gap = round(round(wage_growth, 1) - round(inflation, 1), 1)
-
-    if gap >= 0:
-        interpretation = f"Pay beat CPI by {gap:.1f} pp; aggregate, not household data."
+    if spread_change > 0:
+        movement = f"2s10s steepened {spread_change} bp"
+    elif spread_change < 0:
+        movement = f"2s10s flattened {abs(spread_change)} bp"
     else:
-        interpretation = f"Pay trailed CPI by {abs(gap):.1f} pp; aggregate, not household data."
+        movement = "2s10s was broadly unchanged"
 
     post = (
         f"THE CONTRARIAN VIEW\n"
-        f"US hourly pay: +{wage_growth:.1f}% YoY vs CPI +{inflation:.1f}% ({month_label(key)}).\n"
-        f"{interpretation}\n"
-        f"{source_note()}\n#Wages #Inflation #Economics"
+        f"US 2s10s spread: {latest_spread:+.0f} bp; {movement} over 20 sessions.\n"
+        f"10Y moved {ten_year_change:+} bp; 2Y moved {two_year_change:+} bp. "
+        f"One 'rates up/down' headline misses this split.\n"
+        f"{source_note()}\n#Bonds #Rates #Macro #Markets"
     )
-    return trim_to_limit(post), f"contrarian:WAGES_CPI:{key[0]}-{key[1]:02d}"
+    return check_x_limit(post), f"contrarian:2S10S:{latest['date'].isoformat()}"
+
 
 def get_posted_keys():
     try:
@@ -289,16 +278,16 @@ def main():
     args = parser.parse_args()
     dry_run = args.dry_run or os.environ.get("DRY_RUN", "true").lower() == "true"
 
-    print("TradingMinute data insights")
+    print("TradingMinute daily Treasury insights")
     print("Mode:", args.mode)
     print("Execution:", "DRY RUN" if dry_run else "LIVE")
 
-    data = fetch_bls_series()
+    records = fetch_treasury_history()
     posts = []
     if args.mode in ("chart", "both"):
-        posts.append(("ONE CHART, ONE INSIGHT", *build_chart_post(data)))
+        posts.append(("ONE CHART, ONE INSIGHT", *build_chart_post(records)))
     if args.mode in ("contrarian", "both"):
-        posts.append(("THE CONTRARIAN VIEW", *build_contrarian_post(data)))
+        posts.append(("THE CONTRARIAN VIEW", *build_contrarian_post(records)))
 
     posted = get_posted_keys()
     for label, text, key in posts:
@@ -307,7 +296,7 @@ def main():
         print("Weighted X character count:", x_character_count(text))
         print(text)
         if key in posted:
-            print("Already published for this data period; skipping.")
+            print("Already published for this Treasury date; skipping.")
             continue
         if dry_run:
             print("Dry run: nothing published.")
