@@ -120,7 +120,7 @@ def yoy_series(points):
 
 def source_note():
     retrieved = datetime.now(timezone.utc).strftime("%d %b %Y")
-    return f"BLS data retrieved {retrieved}; BLS.gov cannot vouch for this analysis. {BLS_SOURCE}"
+    return f"BLS {retrieved}; BLS.gov cannot vouch for analysis. {BLS_SOURCE}"
 
 
 def x_character_count(text):
@@ -206,9 +206,9 @@ def build_contrarian_post(data):
     gap = round(round(wage_growth, 1) - round(inflation, 1), 1)
 
     if gap >= 0:
-        interpretation = f"Pay outpaced prices by {gap:.1f} pp; aggregate data, not household outcomes."
+        interpretation = f"Pay beat CPI by {gap:.1f} pp; aggregate, not household data."
     else:
-        interpretation = f"Pay trailed prices by {abs(gap):.1f} pp; aggregate data, not household outcomes."
+        interpretation = f"Pay trailed CPI by {abs(gap):.1f} pp; aggregate, not household data."
 
     post = (
         f"THE CONTRARIAN VIEW\n"
