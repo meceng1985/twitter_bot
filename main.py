@@ -111,16 +111,16 @@ def get_seen_articles():
 
 
 def detect_tickers(title, description=""):
+    combined = title + " " + description
     found = []
-    # Match company/asset names in the headline to reduce incidental mentions.
     for ticker, patterns in ASSET_PATTERNS.items():
-        if any(re.search(pattern, title, re.IGNORECASE) for pattern in patterns):
+        if any(re.search(pattern, combined, re.IGNORECASE) for pattern in patterns):
             found.append(ticker)
 
-    # Explicit cashtags may appear in either the headline or feed description.
+    # Preserve explicit cashtags even when a company is not in the alias list.
     cashtags = re.findall(
         r"(?<!\w)\$([A-Za-z][A-Za-z0-9.]{0,9})\b",
-        title + " " + description
+        combined
     )
     for ticker in cashtags:
         ticker = ticker.upper()
