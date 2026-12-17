@@ -187,7 +187,7 @@ def fetch_latest_news():
                     "published": published,
                     "source": feed["name"],
                     "topic": feed["topic"],
-                    "tickers": detect_tickers(title + " " + description),
+                    "tickers": detect_tickers(title, description),
                 })
         except Exception as error:
             print(f"Feed unavailable ({feed['name']}): {error}")
@@ -218,13 +218,18 @@ def topic_hashtags(article):
     return ["#Markets", "#Finance"]
 
 
+def x_character_count(text):
+    # X counts each URL as a fixed 23 characters, regardless of its raw length.
+    weighted = re.sub(r"https?://\\S+", "X" * 23, text)
+    return len(weighted)
+
+
 def create_post_text(article):
     title = clean_text(article["title"])
     excerpt = make_excerpt(article["description"])
     link = article["link"]
     tickers = article["tickers"]
 
-    # Cashtags plus matching hashtags help readers identify the assets.
     tags = []
     for ticker in tickers:
         tags.extend(["$" + ticker, "#" + ticker.replace(".", "")])
@@ -232,134 +237,36 @@ def create_post_text(article):
     tags = list(dict.fromkeys(tags))
 
     header = "MARKET BRIEF"
-    source_line = f"Source: {article['source']}\n{link}"
-    footer = "\n\n" + " ".join(tags)
+    source_line = f"Source: {article['source']}\\n{link}"
+    footer = "\\n\\n" + " ".join(tags)
 
-    # Reserve space for the source and final ticker/hashtag line first.
-    fixed = header + "\n\n" + source_line + footer
-    available = MAX_POST_LENGTH - len(fixed) - 2
-    if available < 20:
-        raise ValueError("Source link and tags leave insufficient room for the headline.")
+    # Keep the source and final ticker/hashtag line intact; trim editorial text.
+    title = shorten_text(title, 125)
+    excerpt = shorten_text(excerpt, 120) if excerpt else ""
+    text = header + "\\n\\n" + title
+    if excerpt:
+        text += "\\n\\nContext: " + excerpt
+    text += "\\n\\n" + source_line + footer
 
-    title = shorten_text(title, min(available, 125))
-    remaining = available - len(title)
-    body = header + "\n\n" + title
+    while x_character_count(text) > MAX_POST_LENGTH and excerpt and len(excerpt) > 35:
+        excerpt = shorten_text(excerpt, max(30, len(excerpt) - 15))
+        text = header + "\\n\\n" + title
+        if excerpt:
+            text += "\\n\\nContext: " + excerpt
+        text += "\\n\\n" + source_line + footer
 
-    if excerpt and remaining > 35:
-        excerpt_text = shorten_text(excerpt, remaining - 2)
-        body += "\n\nWhy it matters: " + excerpt_text
+    while x_character_count(text) > MAX_POST_LENGTH and len(title) > 55:
+        title = shorten_text(title, len(title) - 15)
+        text = header + "\\n\\n" + title
+        if excerpt:
+            text += "\\n\\nContext: " + excerpt
+        text += "\\n\\n" + source_line + footer
 
-    text = body + "\n\n" + source_line + footer
-    if len(text) > MAX_POST_LENGTH:
-        # Final safety trim keeps the source link and required tags intact.
-        over = len(text) - MAX_POST_LENGTH
-        title = shorten_text(title, max(20, len(title) - over - 3))
-        body = header + "\n\n" + title
-        text = body + "\n\n" + source_line + footer
+    if x_character_count(text) > MAX_POST_LENGTH:
+        text = header + "\\n\\n" + title + "\\n\\n" + source_line + footer
 
-    if len(text) > MAX_POST_LENGTH:
-        raise ValueError(f"Generated post is {len(text)} characters, over the limit.")
+    if x_character_count(text) > MAX_POST_LENGTH:
+        raise ValueError(
+            f"Generated post is {x_character_count(text)} weighted characters, over the X limit."
+        )
     return text
-
-
-def publish_to_buffer(text):
-    if not TOKEN:
-        raise RuntimeError("BUFFER_ACCESS_TOKEN is missing.")
-
-    query = """
-    mutation CreatePost($input: CreatePostInput!) {
-      createPost(input: $input) {
-        ... on PostActionSuccess {
-          post {
-            id
-            status
-          }
-        }
-        ... on MutationError {
-          message
-        }
-      }
-    }
-    """
-
-    variables = {
-        "input": {
-            "text": text,
-            "channelId": CHANNEL_ID,
-            "schedulingType": "automatic",
-            "mode": "shareNow"
-        }
-    }
-
-    payload = json.dumps({"query": query, "variables": variables}).encode("utf-8")
-    request = urllib.request.Request(
-        BUFFER_API,
-        data=payload,
-        headers={
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {TOKEN}",
-        },
-        method="POST",
-    )
-
-    with urllib.request.urlopen(request, timeout=30) as response:
-        result = json.loads(response.read().decode("utf-8"))
-
-    if result.get("errors"):
-        raise RuntimeError(str(result["errors"]))
-
-    action = result.get("data", {}).get("createPost", {})
-    if action.get("message"):
-        raise RuntimeError(action["message"])
-
-    post = action.get("post")
-    if not post:
-        raise RuntimeError(f"Unexpected Buffer response: {action}")
-    return post
-
-
-def save_seen_article(guid):
-    seen = get_seen_articles()
-    if guid not in seen:
-        seen.append(guid)
-    with open(STATE_FILE, "w", encoding="utf-8") as file:
-        json.dump(seen[-300:], file, indent=2)
-
-
-def main():
-    print("TradingMinute Markets & Economics Bot")
-    print("Mode:", "DRY RUN" if DRY_RUN else "LIVE")
-
-    article = fetch_latest_news()
-    if not article:
-        print("No new article found in the supported feeds within the last 24 hours.")
-        print("Nothing to publish.")
-        return
-
-    text = create_post_text(article)
-    print("\nSelected article:")
-    print(article["title"])
-    print("\nSource:", article["source"])
-    print("Published:", article["published"].isoformat())
-    print("Topic:", article["topic"])
-    print("Detected tickers:", article["tickers"] or "None")
-    print("\nGenerated X post:\n")
-    print(text)
-    print("Character count:", len(text))
-
-    if DRY_RUN:
-        print("\nDry run: nothing published.")
-        return
-
-    result = publish_to_buffer(text)
-    save_seen_article(article["guid"])
-    print("\nSuccessfully sent to Buffer.")
-    print("Post ID:", result["id"])
-
-
-if __name__ == "__main__":
-    try:
-        main()
-    except Exception as error:
-        print("\nERROR:", error)
-        sys.exit(1)
