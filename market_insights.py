@@ -123,14 +123,13 @@ def build_chart_post(data):
         prior = yoy_change(points, prior_key) if prior_key in points else None
         movement = ""
         if prior is not None:
-            movement = f" That is {abs(current - prior):.1f} pp {'higher' if current > prior else 'lower'} than the prior month."
+            movement = f", {abs(current - prior):.1f} pp {'up' if current > prior else 'down'} m/m"
         post = (
-            f"ONE CHART, ONE INSIGHT\n"
-            f"US CPI inflation: {current:.1f}% year over year in {month_label(key)}."
-            f"{movement}\n"
-            f"Prices are still rising; a lower inflation rate means slower increases, not falling prices.\n"
-            f"Source: BLS {BLS_SOURCE}\n"
-            f"#Inflation #Economics #Markets"
+            f"ONE CHART, ONE INSIGHT\\n"
+            f"US CPI: {current:.1f}% YoY in {month_label(key)}{movement}.\\n"
+            f"Inflation measures how fast prices rise—not whether prices are falling.\\n"
+            f"BLS: {BLS_SOURCE}\\n"
+            f"#CPI #Inflation #Markets"
         )
         return trim_to_limit(post), f"chart:CPI:{key[0]}-{key[1]:02d}"
 
@@ -145,13 +144,12 @@ def build_chart_post(data):
         comparison = ""
         if prior is not None:
             delta = current - prior
-            comparison = f" {abs(delta):.1f} pp {'higher' if delta > 0 else 'lower'} than three months earlier."
+            comparison = f", {abs(delta):.1f} pp {'up' if delta > 0 else 'down'} vs 3 months earlier"
         post = (
-            f"ONE CHART, ONE INSIGHT\n"
-            f"US unemployment: {current:.1f}% in {month_label(key)}."
-            f"{comparison}\n"
-            f"One monthly reading is a signal—not a verdict on the whole labour market.\n"
-            f"Source: BLS {BLS_SOURCE}\n"
+            f"ONE CHART, ONE INSIGHT\\n"
+            f"US unemployment: {current:.1f}% in {month_label(key)}{comparison}.\\n"
+            f"One monthly reading is a signal, not a verdict on the labour market.\\n"
+            f"BLS: {BLS_SOURCE}\\n"
             f"#Jobs #Economics #Markets"
         )
         return trim_to_limit(post), f"chart:UNEMPLOYMENT:{key[0]}-{key[1]:02d}"
@@ -160,10 +158,10 @@ def build_chart_post(data):
     key = max(points)
     current = yoy_change(points, key)
     post = (
-        f"ONE CHART, ONE INSIGHT\n"
-        f"US average hourly earnings rose {current:.1f}% year over year in {month_label(key)}.\n"
-        f"Nominal pay growth is not the same as take-home pay or every worker's purchasing power.\n"
-        f"Source: BLS {BLS_SOURCE}\n"
+        f"ONE CHART, ONE INSIGHT\\n"
+        f"US hourly earnings: +{current:.1f}% YoY in {month_label(key)}.\\n"
+        f"Nominal pay growth is not the same as every household's purchasing power.\\n"
+        f"BLS: {BLS_SOURCE}\\n"
         f"#Wages #Economics #Markets"
     )
     return trim_to_limit(post), f"chart:HOURLY_EARNINGS:{key[0]}-{key[1]:02d}"
@@ -182,23 +180,18 @@ def build_contrarian_post(data):
     gap = wage_growth - inflation
 
     if gap >= 0:
-        interpretation = (
-            f"On this narrow comparison, nominal hourly pay outpaced consumer prices by {gap:.1f} pp."
-        )
+        interpretation = f"That is a {gap:.1f} pp real-pay tailwind on this narrow measure."
     else:
-        interpretation = (
-            f"On this narrow comparison, nominal hourly pay trailed consumer prices by {abs(gap):.1f} pp."
-        )
+        interpretation = f"That is a {abs(gap):.1f} pp real-pay squeeze on this narrow measure."
 
     post = (
-        f"THE CONTRARIAN VIEW\n"
-        f"In {month_label(key)}, US hourly earnings grew {wage_growth:.1f}% YoY; CPI rose {inflation:.1f}%. "
-        f"{interpretation}\n"
-        f"An aggregate comparison—not a measure of every household's finances. Source: BLS {BLS_SOURCE}\n"
+        f"THE CONTRARIAN VIEW\\n"
+        f"US hourly pay grew {wage_growth:.1f}% YoY in {month_label(key)}; CPI rose {inflation:.1f}%.\\n"
+        f"{interpretation} Not every household experiences the average.\\n"
+        f"BLS: {BLS_SOURCE}\\n"
         f"#Wages #Inflation #Economics"
     )
     return trim_to_limit(post), f"contrarian:WAGES_CPI:{key[0]}-{key[1]:02d}"
-
 
 def get_posted_keys():
     try:
