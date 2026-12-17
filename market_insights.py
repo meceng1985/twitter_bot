@@ -151,11 +151,11 @@ def build_chart_post(data):
         if prior is not None:
             movement = f", {abs(current - prior):.1f} pp {'up' if current > prior else 'down'} m/m"
         post = (
-            f"ONE CHART, ONE INSIGHT\\n"
-            f"US CPI: {current:.1f}% YoY in {month_label(key)}{movement}.\\n"
-            f"12m trend: {sparkline(yoy_series(points))} (low → high).\\n"
-            f"Inflation is the pace of price rises, not the price level.\\n"
-            f"{source_note()}\\n#CPI #Inflation #Markets"
+            f"ONE CHART, ONE INSIGHT\n"
+            f"US CPI: {current:.1f}% YoY in {month_label(key)}{movement}.\n"
+            f"12m trend: {sparkline(yoy_series(points))} (low → high).\n"
+            f"Inflation is the pace of price rises, not the price level.\n"
+            f"{source_note()}\n#CPI #Inflation #Markets"
         )
         return trim_to_limit(post), f"chart:CPI:{key[0]}-{key[1]:02d}"
 
@@ -172,11 +172,11 @@ def build_chart_post(data):
             delta = current - prior
             comparison = f", {abs(delta):.1f} pp {'up' if delta > 0 else 'down'} vs 3 months earlier"
         post = (
-            f"ONE CHART, ONE INSIGHT\\n"
-            f"US unemployment: {current:.1f}% in {month_label(key)}{comparison}.\\n"
-            f"12m trend: {sparkline(list(points.values()))} (low → high).\\n"
-            f"One monthly reading is a signal, not a verdict.\\n"
-            f"{source_note()}\\n#Jobs #Economics #Markets"
+            f"ONE CHART, ONE INSIGHT\n"
+            f"US unemployment: {current:.1f}% in {month_label(key)}{comparison}.\n"
+            f"12m trend: {sparkline(list(points.values()))} (low → high).\n"
+            f"One monthly reading is a signal, not a verdict.\n"
+            f"{source_note()}\n#Jobs #Economics #Markets"
         )
         return trim_to_limit(post), f"chart:UNEMPLOYMENT:{key[0]}-{key[1]:02d}"
 
@@ -184,11 +184,11 @@ def build_chart_post(data):
     key = max(points)
     current = yoy_change(points, key)
     post = (
-        f"ONE CHART, ONE INSIGHT\\n"
-        f"US hourly earnings: +{current:.1f}% YoY in {month_label(key)}.\\n"
-        f"Nominal pay growth is not the same as every household's purchasing power.\\n"
-        f"BLS: {BLS_SOURCE}\\n"
-        f"#Wages #Economics #Markets"
+        f"ONE CHART, ONE INSIGHT\n"
+        f"US hourly earnings: +{current:.1f}% YoY in {month_label(key)}.\n"
+        f"12m trend: {sparkline(yoy_series(points))} (low → high).\n"
+        f"Nominal pay is not every household's purchasing power.\n"
+        f"{source_note()}\n#Wages #Economics #Markets"
     )
     return trim_to_limit(post), f"chart:HOURLY_EARNINGS:{key[0]}-{key[1]:02d}"
 
@@ -211,10 +211,10 @@ def build_contrarian_post(data):
         interpretation = f"Hourly pay trailed prices by {abs(gap):.1f} pp on this aggregate comparison."
 
     post = (
-        f"THE CONTRARIAN VIEW\\n"
-        f"US hourly pay: +{wage_growth:.1f}% YoY vs CPI +{inflation:.1f}% ({month_label(key)}).\\n"
-        f"{interpretation} Not every household experiences the average.\\n"
-        f"{source_note()}\\n#Wages #Inflation #Economics"
+        f"THE CONTRARIAN VIEW\n"
+        f"US hourly pay: +{wage_growth:.1f}% YoY vs CPI +{inflation:.1f}% ({month_label(key)}).\n"
+        f"{interpretation} Not every household experiences the average.\n"
+        f"{source_note()}\n#Wages #Inflation #Economics"
     )
     return trim_to_limit(post), f"contrarian:WAGES_CPI:{key[0]}-{key[1]:02d}"
 
