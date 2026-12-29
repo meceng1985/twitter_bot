@@ -4,7 +4,7 @@ on:
   pull_request:
   push:
   workflow_dispatch:
-  # Temporary test: :03 UTC is :03 + 3 hours in Türkiye (23:03 tonight).
+  # Temporary test: :03 UTC is 23:03 in Türkiye.
   # Existing :13 and :43 UTC checks remain unchanged.
   schedule:
     - cron: "3,13,43 * * * *"
@@ -31,7 +31,7 @@ jobs:
         run: |
           if [ -f posted_retention.json ]; then
             git config user.name "github-actions[bot]"
-            git config user.email "41898282+users.noreply.github.com"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add posted_retention.json
             if ! git diff --cached --quiet; then
               git commit -m "Update retention post history"
