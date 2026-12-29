@@ -4,13 +4,10 @@ on:
   pull_request:
   push:
   workflow_dispatch:
-  # GitHub Actions cron uses UTC. Türkiye is UTC+3.
+  # Run every 30 minutes; the bot publishes only inside a 45-minute window after each target time.
+  # GitHub Actions cron uses UTC; every 30 minutes also catches delayed schedule starts.
   schedule:
-    - cron: "19 1 * * *"   # 04:19 Europe/Istanbul
-    - cron: "19 8 * * *"   # 11:19 Europe/Istanbul
-    - cron: "40 12 * * *"  # 15:40 Europe/Istanbul
-    - cron: "5 18 * * *"   # 21:05 Europe/Istanbul
-    - cron: "19 19 * * *"  # 22:19 Europe/Istanbul
+    - cron: "*/30 * * * *"
 
 permissions:
   contents: write
