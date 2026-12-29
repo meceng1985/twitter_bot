@@ -150,7 +150,7 @@ def main():
         (15 * 60 + 40, 2, "late_afternoon"),
         (21 * 60 + 5, 3, "evening_early"),
         (22 * 60 + 19, 4, "evening"),
-        (23 * 60 + 3, 5, "late_evening"),
+        (23 * 60 + 39, 5, "late_evening"),
     ]
     current_minute = now.hour * 60 + now.minute
 
