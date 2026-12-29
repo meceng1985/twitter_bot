@@ -24,6 +24,7 @@ jobs:
         env:
           BUFFER_ACCESS_TOKEN: ${{ secrets.BUFFER_ACCESS_TOKEN }}
           DRY_RUN: ${{ (github.event_name == 'schedule' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-now]'))) && 'false' || 'true' }}
+          TEST_SCHEDULE_MINUTES: ${{ (github.event_name == 'push' && contains(github.event.head_commit.message, '[test-five-minute]')) && '5' || '' }}
 
       - name: Save publication history
         if: github.event_name == 'schedule' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-now]'))
