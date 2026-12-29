@@ -77,7 +77,17 @@ POSTS = [
     "You are not here to obey every impulse. You are here to choose your direction. Stay on semen retention.",
     "Semen retention is a personal discipline. No hype, no excuses, just a clear commitment kept day by day.",
     "Respect your own word. If you chose semen retention, act like that decision matters.",
-    "Stay consistent with semen retention. Build your character through the choices nobody sees."
+    "Stay consistent with semen retention. Build your character through the choices nobody sees.",
+    "One moment of anger can put you in jail. One bad trade can leave you broke. One weak moment can undo months of discipline. Semen retention demands control: no excuses, no bullshit.",
+    "If celibacy is part of your standard, choose a partner who shares that value. Never abandon your principles just to keep someone's attention.",
+    "A person who cannot resist every urge is not free. Self-control means refusing what conflicts with your values. Semen retention is one way to train that discipline.",
+    "If you believe ejaculation belongs within commitment and procreation, live by that conviction. Do not let a culture of instant gratification define your standards.",
+    "God gave you the ability to create life. Treat that power with responsibility, not carelessness. Let your beliefs guide your choices.",
+    "Your standards mean nothing if you abandon them whenever temptation appears. Keep your word. Practice semen retention.",
+    "Not every desire deserves to be satisfied. Not every opportunity deserves a yes. Discipline is the ability to say no.",
+    "Do not demand self-control from a partner while refusing to practice it yourself. Set the standard, then live it.",
+    "If someone mocks your commitment to celibacy or semen retention, you do not need their approval. You need consistency.",
+    "You can call it old-fashioned, strict, or extreme. If semen retention reflects your values, have the courage to stand by them."
 ]
 
 def load_state():
