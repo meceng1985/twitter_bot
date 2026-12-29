@@ -146,15 +146,15 @@ def main():
     # next one begins, so 22:19 and 23:03 cannot claim the same run.
     slots = [
         (4 * 60 + 19, 0, "morning"),
+        (6 * 60 + 19, 4, "early_morning"),
         (11 * 60 + 19, 1, "afternoon"),
         (15 * 60 + 40, 2, "late_afternoon"),
         (21 * 60 + 5, 3, "evening_early"),
-        (22 * 60 + 19, 4, "evening"),
         (23 * 60 + 39, 5, "late_evening"),
     ]
     current_minute = now.hour * 60 + now.minute
 
-    # The 23:03 slot remains eligible until the next day's 04:19 slot.
+    # The 23:39 slot remains eligible until the next day's 04:19 slot.
     if current_minute >= slots[-1][0]:
         due = slots[-1]
         slot_date = today
