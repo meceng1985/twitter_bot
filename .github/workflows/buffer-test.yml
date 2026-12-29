@@ -3,22 +3,18 @@ name: Semen Retention English X Posts
 on:
   pull_request:
   workflow_dispatch:
+  # GitHub Actions cron uses UTC. Türkiye is UTC+3.
   schedule:
-    - cron: "19 4 * * *"
-      timezone: "Europe/Istanbul"
-    - cron: "19 11 * * *"
-      timezone: "Europe/Istanbul"
-    - cron: "40 15 * * *"
-      timezone: "Europe/Istanbul"
-    - cron: "19 21 * * *"
-      timezone: "Europe/Istanbul"
+    - cron: "19 1 * * *"   # 04:19 Europe/Istanbul
+    - cron: "19 8 * * *"   # 11:19 Europe/Istanbul
+    - cron: "40 12 * * *"  # 15:40 Europe/Istanbul
+    - cron: "19 18 * * *"  # 21:19 Europe/Istanbul
 
 permissions:
   contents: write
 
 jobs:
   publish:
-    # Manual runs and PRs are validation-only. Scheduled runs publish.
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
