@@ -108,7 +108,7 @@ def publish(text):
     query = """
     mutation CreatePost($input: CreatePostInput!) {
       createPost(input: $input) {
-        ... on PostActionSuccess { post { id status } }
+        ... on PostActionSuccess { post { id status dueAt } }
         ... on MutationError { message }
       }
     }
@@ -117,7 +117,7 @@ def publish(text):
         "text": text,
         "channelId": CHANNEL_ID,
         "schedulingType": "automatic",
-        "mode": "shareNow"
+        "mode": "addToQueue"
     }}
     payload = json.dumps({"query": query, "variables": variables}).encode("utf-8")
     request = urllib.request.Request(
@@ -141,27 +141,45 @@ def publish(text):
 def main():
     now = datetime.now(TZ)
     today = now.date()
-    if today < START_DATE:
-        raise RuntimeError("The configured start date is in the future.")
-    day_number = (today - START_DATE).days
-    # Publish once within 60 minutes after each target time in Europe/Istanbul.
-    # The workflow checks at off-peak minutes every 30 minutes to reduce schedule congestion.
+    # Six daily posting windows in Europe/Istanbul. Each window ends when the
+    # next one begins, so 22:19 and 23:03 cannot claim the same run.
     slots = [
         (4 * 60 + 19, 0, "morning"),
         (11 * 60 + 19, 1, "afternoon"),
         (15 * 60 + 40, 2, "late_afternoon"),
         (21 * 60 + 5, 3, "evening_early"),
         (22 * 60 + 19, 4, "evening"),
+        (23 * 60 + 3, 5, "late_evening"),
     ]
     current_minute = now.hour * 60 + now.minute
-    due = next((item for item in slots if item[0] <= current_minute < item[0] + 60), None)
+
+    # The 23:03 slot remains eligible until the next day's 04:19 slot.
+    if current_minute >= slots[-1][0]:
+        due = slots[-1]
+        slot_date = today
+    elif current_minute < slots[0][0]:
+        due = slots[-1]
+        slot_date = today.fromordinal(today.toordinal() - 1)
+    else:
+        due = next(
+            (slots[i] for i in range(len(slots) - 1)
+             if slots[i][0] <= current_minute < slots[i + 1][0]),
+            None
+        )
+        slot_date = today
+
     if due is None:
         print("Outside all publication windows; nothing to publish.")
         return
+    if slot_date < START_DATE:
+        print("Before the configured start date; nothing to publish.")
+        return
+
     target_minute, slot, slot_name = due
-    key = f"{today.isoformat()}-{slot_name}"
-    # Give every daily slot its own distinct post text.
-    content_index = day_number * 5 + slot
+    day_number = (slot_date - START_DATE).days
+    key = f"{slot_date.isoformat()}-{slot_name}"
+    # Six distinct posts per day; Buffer places each one in the next queue slot.
+    content_index = day_number * len(slots) + slot
     text = POSTS[content_index % len(POSTS)]
 
     print("Semen Retention English X content bot")
@@ -178,7 +196,8 @@ def main():
 
     result = publish(text)
     save_state(key)
-    print("Published to the existing Buffer channel. Post ID:", result["id"])
+    print("Added to the existing Buffer queue. Post ID:", result["id"])
+    print("Buffer scheduled time (UTC):", result.get("dueAt"))
 
 if __name__ == "__main__":
     try:
