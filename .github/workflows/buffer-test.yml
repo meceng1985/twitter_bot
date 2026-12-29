@@ -1,108 +1,42 @@
-name: TradingMinute Markets & Economics Bot
+name: Semen Retention English X Posts
 
 on:
   pull_request:
   workflow_dispatch:
   schedule:
-    - cron: "0 5 * * *"
-    - cron: "0 9 * * *"
-    - cron: "0 13 * * *"
-    - cron: "0 17 * * *"
+    - cron: "17 8 * * *"
+      timezone: "Europe/Istanbul"
+    - cron: "17 20 * * *"
+      timezone: "Europe/Istanbul"
 
 permissions:
   contents: write
 
 jobs:
-  publish-news:
-    if: ${{ github.event_name != 'schedule' || (github.event.schedule != '0 5 * * *' && github.event.schedule != '0 13 * * *') }}
+  publish:
+    # Manual runs and PRs are validation-only. Scheduled runs publish.
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Run markets and economics news bot
-        run: python main.py
+      - name: Validate or publish one English post
+        run: python retention_bot.py
         env:
           BUFFER_ACCESS_TOKEN: ${{ secrets.BUFFER_ACCESS_TOKEN }}
-          DRY_RUN: ${{ github.event_name == 'schedule' && 'false' || 'true' }}
+          DRY_RUN: ${{ github.event_name != 'schedule' && 'true' || 'false' }}
 
-      - name: Save published article history
+      - name: Save publication history
         if: github.event_name == 'schedule'
         run: |
-          if [ -f posted_articles.json ]; then
+          if [ -f posted_retention.json ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add posted_articles.json
+            git add posted_retention.json
             if ! git diff --cached --quiet; then
-              git commit -m "Update published article history"
+              git commit -m "Update retention post history"
               git push
             else
-              echo "No new article history to save."
-            fi
-          else
-            echo "No article history file created."
-          fi
-
-  publish-chart-insight:
-    if: ${{ github.event_name == 'schedule' && github.event.schedule == '0 5 * * *' }}
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
-
-      - name: Publish one chart, one insight
-        run: python market_insights.py --mode chart
-        env:
-          BUFFER_ACCESS_TOKEN: ${{ secrets.BUFFER_ACCESS_TOKEN }}
-          DRY_RUN: "false"
-
-      - name: Save insight history
-        run: |
-          if [ -f posted_insights.json ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add posted_insights.json
-            if ! git diff --cached --quiet; then
-              git commit -m "Update published market insight history"
-              git push
+              echo "No new post history to save."
             fi
           fi
-
-  publish-contrarian-view:
-    if: ${{ github.event_name == 'schedule' && github.event.schedule == '0 13 * * *' }}
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
-
-      - name: Publish the contrarian view
-        run: python market_insights.py --mode contrarian
-        env:
-          BUFFER_ACCESS_TOKEN: ${{ secrets.BUFFER_ACCESS_TOKEN }}
-          DRY_RUN: "false"
-
-      - name: Save insight history
-        run: |
-          if [ -f posted_insights.json ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add posted_insights.json
-            if ! git diff --cached --quiet; then
-              git commit -m "Update published market insight history"
-              git push
-            fi
-          fi
-
-  validate-insights:
-    if: ${{ github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' }}
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
-
-      - name: Validate data-backed posts without publishing
-        run: python market_insights.py --mode both --dry-run
