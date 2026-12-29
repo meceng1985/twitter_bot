@@ -21,7 +21,7 @@ POSTS = [
     "Semen retention starts with one decision: no porn, no masturbation, no ejaculation. Stay true to your commitment.",
     "Your urges do not define you. Your response does. Stay committed to semen retention.",
     "Make semen retention part of your daily discipline. No excuses. No bargaining. One day at a time.",
-    "A man who cannot govern his impulses will struggle to govern his time, attention, and decisions. Take control.",
+    "A man who cannot govern his impulses will struggle to govern his time, attention, and decisions. Take control. Semen retention might bring you extra luck. We don’t know how — but you’ll see.",
     "Semen retention is not about hating desire. It is about deciding that desire will not make your choices for you.",
     "Don't trade your standards for a few seconds of pleasure. Stay disciplined. Stay on semen retention.",
     "Every time you refuse an old habit, you reinforce a new decision. Keep going with semen retention.",
