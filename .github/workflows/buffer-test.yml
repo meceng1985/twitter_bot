@@ -4,10 +4,10 @@ on:
   pull_request:
   push:
   workflow_dispatch:
-  # Temporary test: cron minute :03 is :03 Türkiye time (UTC+3); tonight's 23:03 is 20:03 UTC.
-  # Existing :13 and :43 UTC checks remain unchanged.
+  # One-off verification window: :16 UTC is :16 Türkiye time (UTC+3) tonight.
+  # Restore the regular schedule after this test.
   schedule:
-    - cron: "3,13,43 * * * *"
+    - cron: "16 * * * *"
 
 permissions:
   contents: write
