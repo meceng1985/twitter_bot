@@ -4,10 +4,10 @@ on:
   pull_request:
   push:
   workflow_dispatch:
-  # Run at off-peak minutes to reduce GitHub schedule queue congestion.
-  # Cron is UTC; the bot uses Europe/Istanbul and a 60-minute publication window.
+  # Temporary test: :03 UTC is :03 + 3 hours in Türkiye (23:03 tonight).
+  # Existing :13 and :43 UTC checks remain unchanged.
   schedule:
-    - cron: "13,43 * * * *"
+    - cron: "3,13,43 * * * *"
 
 permissions:
   contents: write
@@ -31,7 +31,7 @@ jobs:
         run: |
           if [ -f posted_retention.json ]; then
             git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git config user.email "41898282+users.noreply.github.com"
             git add posted_retention.json
             if ! git diff --cached --quiet; then
               git commit -m "Update retention post history"
