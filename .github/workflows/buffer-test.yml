@@ -4,9 +4,15 @@ on:
   pull_request:
   push:
   workflow_dispatch:
-  # Check every five minutes; GitHub schedule starts are best-effort.
+  # Run near each Türkiye posting time (UTC is Türkiye time minus 3 hours).
+  # GitHub schedule starts are best-effort and may be delayed.
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "19 1 * * *"   # 04:19 Türkiye
+    - cron: "19 3 * * *"   # 06:19 Türkiye
+    - cron: "19 8 * * *"   # 11:19 Türkiye
+    - cron: "40 12 * * *"  # 15:40 Türkiye
+    - cron: "5 18 * * *"   # 21:05 Türkiye
+    - cron: "39 20 * * *"  # 23:39 Türkiye
 
 permissions:
   contents: write
