@@ -156,7 +156,7 @@ def main():
     else:
         slot, slot_name = 0, "morning"
     key = f"{today.isoformat()}-{slot_name}"
-    text = POSTS[(day_number * 5 + slot) % len(POSTS)]
+    # Reserve a unique content index for every daily slot; the 21:05 slot\n    # skips one index so it cannot repeat the earlier manual 20:07 test post.\n    content_index = day_number * 6 + slot + (1 if slot >= 3 else 0)\n    text = POSTS[content_index % len(POSTS)]
 
     print("Semen Retention English X content bot")
     print("Local time:", now.isoformat())
