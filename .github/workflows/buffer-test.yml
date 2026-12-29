@@ -4,9 +4,9 @@ on:
   pull_request:
   push:
   workflow_dispatch:
-  # Regular checks at :03, :13 and :43 Türkiye time (UTC+3).
+  # Check every five minutes; GitHub schedule starts are best-effort.
   schedule:
-    - cron: "3,13,43 * * * *"
+    - cron: "*/5 * * * *"
 
 permissions:
   contents: write
