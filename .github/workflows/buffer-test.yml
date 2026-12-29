@@ -8,7 +8,7 @@ on:
       timezone: "Europe/Istanbul"
     - cron: "19 11 * * *"
       timezone: "Europe/Istanbul"
-    - cron: "19 15 * * *"
+    - cron: "40 15 * * *"
       timezone: "Europe/Istanbul"
     - cron: "19 21 * * *"
       timezone: "Europe/Istanbul"
