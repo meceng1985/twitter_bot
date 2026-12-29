@@ -144,8 +144,8 @@ def main():
     if today < START_DATE:
         raise RuntimeError("The configured start date is in the future.")
     day_number = (today - START_DATE).days
-    # Publish once within 45 minutes after each target time in Europe/Istanbul.
-    # The workflow checks every 30 minutes to tolerate GitHub schedule delays.
+    # Publish once within 60 minutes after each target time in Europe/Istanbul.
+    # The workflow checks at off-peak minutes every 30 minutes to reduce schedule congestion.
     slots = [
         (4 * 60 + 19, 0, "morning"),
         (11 * 60 + 19, 1, "afternoon"),
@@ -154,7 +154,7 @@ def main():
         (22 * 60 + 19, 4, "evening"),
     ]
     current_minute = now.hour * 60 + now.minute
-    due = next((item for item in slots if item[0] <= current_minute < item[0] + 45), None)
+    due = next((item for item in slots if item[0] <= current_minute < item[0] + 60), None)
     if due is None:
         print("Outside all publication windows; nothing to publish.")
         return
