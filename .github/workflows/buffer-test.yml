@@ -4,10 +4,10 @@ on:
   pull_request:
   push:
   workflow_dispatch:
-  # Run every 30 minutes; the bot publishes only inside a 45-minute window after each target time.
-  # GitHub Actions cron uses UTC; every 30 minutes also catches delayed schedule starts.
+  # Run at off-peak minutes to reduce GitHub schedule queue congestion.
+  # Cron is UTC; the bot uses Europe/Istanbul and a 60-minute publication window.
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "13,43 * * * *"
 
 permissions:
   contents: write
