@@ -2,7 +2,7 @@ import json
 import os
 import sys
 import urllib.request
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 BUFFER_API = "https://api.buffer.com"
@@ -102,7 +102,7 @@ def save_state(key):
     with open(STATE_FILE, "w", encoding="utf-8") as f:
         json.dump(sorted(state)[-500:], f, indent=2)
 
-def publish(text):
+def publish(text, due_at=None):
     if not BUFFER_TOKEN:
         raise RuntimeError("BUFFER_ACCESS_TOKEN is missing.")
     query = """
@@ -113,12 +113,15 @@ def publish(text):
       }
     }
     """
-    variables = {"input": {
+    post_input = {
         "text": text,
         "channelId": CHANNEL_ID,
         "schedulingType": "automatic",
-        "mode": "addToQueue"
-    }}
+        "mode": "customScheduled" if due_at else "addToQueue"
+    }
+    if due_at:
+        post_input["dueAt"] = due_at
+    variables = {"input": post_input}
     payload = json.dumps({"query": query, "variables": variables}).encode("utf-8")
     request = urllib.request.Request(
         BUFFER_API, data=payload,
@@ -140,6 +143,27 @@ def publish(text):
 
 def main():
     now = datetime.now(TZ)
+
+    # One-off proof mode: schedule a real automatic X post exactly N minutes
+    # after this runner starts, using Buffer's customScheduled mode.
+    test_minutes = os.environ.get("TEST_SCHEDULE_MINUTES", "").strip()
+    if test_minutes:
+        minutes = int(test_minutes)
+        if not 1 <= minutes <= 60:
+            raise RuntimeError("TEST_SCHEDULE_MINUTES must be between 1 and 60.")
+        due_at = (now + timedelta(minutes=minutes)).astimezone(timezone.utc)
+        due_at_iso = due_at.isoformat(timespec="milliseconds").replace("+00:00", "Z")
+        test_text = "Your urges do not define you. Your response does. Stay committed to semen retention."
+        print("ONE-OFF AUTOMATIC BUFFER TEST")
+        print("Runner local time:", now.isoformat())
+        print("Requested delay:", minutes, "minutes")
+        print("Requested publish time (UTC):", due_at_iso)
+        print("Post:", test_text)
+        result = publish(test_text, due_at=due_at_iso)
+        print("Buffer accepted scheduled post. Post ID:", result["id"])
+        print("Confirmed Buffer dueAt (UTC):", result.get("dueAt"))
+        return
+
     today = now.date()
     # Six daily posting windows in Europe/Istanbul. Each window ends when the
     # next one begins, so 22:19 and 23:03 cannot claim the same run.
