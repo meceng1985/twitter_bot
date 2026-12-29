@@ -4,11 +4,11 @@ on:
   pull_request:
   workflow_dispatch:
   schedule:
-    - cron: "17 8 * * *"
+    - cron: "19 4 * * *"
       timezone: "Europe/Istanbul"
-    - cron: "40 14 * * *"
+    - cron: "19 11 * * *"
       timezone: "Europe/Istanbul"
-    - cron: "17 20 * * *"
+    - cron: "19 21 * * *"
       timezone: "Europe/Istanbul"
 
 permissions:
