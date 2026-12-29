@@ -136,10 +136,10 @@ def main():
     if today < START_DATE:
         raise RuntimeError("The configured start date is in the future.")
     day_number = (today - START_DATE).days
-    # Three daily slots in Europe/Istanbul: 08:17, 14:40, 20:17.
-    if (now.hour, now.minute) >= (20, 17):
+    # Three daily slots in Europe/Istanbul: 04:19, 11:19, 21:19.
+    if (now.hour, now.minute) >= (21, 19):
         slot, slot_name = 2, "evening"
-    elif (now.hour, now.minute) >= (14, 40):
+    elif (now.hour, now.minute) >= (11, 19):
         slot, slot_name = 1, "afternoon"
     else:
         slot, slot_name = 0, "morning"
