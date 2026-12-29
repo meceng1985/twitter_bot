@@ -146,9 +146,11 @@ def main():
     if today < START_DATE:
         raise RuntimeError("The configured start date is in the future.")
     day_number = (today - START_DATE).days
-    # Four daily slots in Europe/Istanbul: 04:19, 11:19, 15:40, 21:19.
+    # Five daily slots in Europe/Istanbul: 04:19, 11:19, 15:40, 20:00, 21:19.
     if (now.hour, now.minute) >= (21, 19):
-        slot, slot_name = 3, "evening"
+        slot, slot_name = 4, "evening"
+    elif (now.hour, now.minute) >= (20, 0):
+        slot, slot_name = 3, "evening_early"
     elif (now.hour, now.minute) >= (15, 40):
         slot, slot_name = 2, "late_afternoon"
     elif (now.hour, now.minute) >= (11, 19):
@@ -156,7 +158,7 @@ def main():
     else:
         slot, slot_name = 0, "morning"
     key = f"{today.isoformat()}-{slot_name}"
-    text = POSTS[(day_number * 4 + slot) % len(POSTS)]
+    text = POSTS[(day_number * 5 + slot) % len(POSTS)]
 
     print("Semen Retention English X content bot")
     print("Local time:", now.isoformat())
