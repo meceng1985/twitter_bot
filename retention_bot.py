@@ -144,19 +144,25 @@ def main():
     if today < START_DATE:
         raise RuntimeError("The configured start date is in the future.")
     day_number = (today - START_DATE).days
-    # Five daily slots in Europe/Istanbul: 04:19, 11:19, 15:40, 21:05, 22:19.
-    if (now.hour, now.minute) >= (22, 19):
-        slot, slot_name = 4, "evening"
-    elif (now.hour, now.minute) >= (21, 5):
-        slot, slot_name = 3, "evening_early"
-    elif (now.hour, now.minute) >= (15, 40):
-        slot, slot_name = 2, "late_afternoon"
-    elif (now.hour, now.minute) >= (11, 19):
-        slot, slot_name = 1, "afternoon"
-    else:
-        slot, slot_name = 0, "morning"
+    # Publish once within 45 minutes after each target time in Europe/Istanbul.
+    # The workflow checks every 30 minutes to tolerate GitHub schedule delays.
+    slots = [
+        (4 * 60 + 19, 0, "morning"),
+        (11 * 60 + 19, 1, "afternoon"),
+        (15 * 60 + 40, 2, "late_afternoon"),
+        (21 * 60 + 5, 3, "evening_early"),
+        (22 * 60 + 19, 4, "evening"),
+    ]
+    current_minute = now.hour * 60 + now.minute
+    due = next((item for item in slots if item[0] <= current_minute < item[0] + 45), None)
+    if due is None:
+        print("Outside all publication windows; nothing to publish.")
+        return
+    target_minute, slot, slot_name = due
     key = f"{today.isoformat()}-{slot_name}"
-    # Reserve a unique content index for every daily slot; the 21:05 slot\n    # skips one index so it cannot repeat the earlier manual 20:07 test post.\n    content_index = day_number * 6 + slot + (1 if slot >= 3 else 0)\n    text = POSTS[content_index % len(POSTS)]
+    # Give every daily slot its own distinct post text.
+    content_index = day_number * 5 + slot
+    text = POSTS[content_index % len(POSTS)]
 
     print("Semen Retention English X content bot")
     print("Local time:", now.isoformat())
