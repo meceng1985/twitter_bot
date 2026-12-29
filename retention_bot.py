@@ -19,7 +19,7 @@ POSTS = [
     "Stay pure with semen retention. Protect your attention, respect your commitment, and keep moving forward.",
     "You were not born to be ruled by every impulse. Practice semen retention. Choose discipline over instant gratification.",
     "Semen retention starts with one decision: no porn, no masturbation, no ejaculation. Stay true to your commitment.",
-    "Your urges do not define you. Your response does. Stay committed to semen retention.",
+    "Most men obey every urge and call it freedom. Prove you are different. Stop letting porn, pleasure, and impulse dictate your day. Take control. Practice semen retention. Become harder to distract, harder to manipulate, and harder to break.",
     "A man who cannot control his urges is no man at all. Stop being a slave to pleasure. Embrace semen retention, reclaim your power, and become the man others cannot ignore. Make this one decision and watch how unexpectedly life starts working in your favor.",
     "Make semen retention part of your daily discipline. No excuses. No bargaining. One day at a time.",
     "Semen retention is not about hating desire. It is about deciding that desire will not make your choices for you.",
