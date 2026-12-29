@@ -6,15 +6,27 @@ on:
   workflow_dispatch:
   repository_dispatch:
     types: [retention-post]
-  # Run near each Türkiye posting time (UTC is Türkiye time minus 3 hours).
-  # GitHub schedule starts are best-effort and may be delayed.
+  # Three GitHub-only attempts per posting window: target time, +5 min, +10 min.
+  # The Python slot key prevents duplicate posts when more than one attempt runs.
   schedule:
     - cron: "19 1 * * *"   # 04:19 Türkiye
+    - cron: "24 1 * * *"   # 04:24 backup
+    - cron: "29 1 * * *"   # 04:29 backup
     - cron: "19 3 * * *"   # 06:19 Türkiye
+    - cron: "24 3 * * *"   # 06:24 backup
+    - cron: "29 3 * * *"   # 06:29 backup
     - cron: "19 8 * * *"   # 11:19 Türkiye
+    - cron: "24 8 * * *"   # 11:24 backup
+    - cron: "29 8 * * *"   # 11:29 backup
     - cron: "40 12 * * *"  # 15:40 Türkiye
+    - cron: "45 12 * * *"  # 15:45 backup
+    - cron: "50 12 * * *"  # 15:50 backup
     - cron: "5 18 * * *"   # 21:05 Türkiye
+    - cron: "10 18 * * *"  # 21:10 backup
+    - cron: "15 18 * * *"  # 21:15 backup
     - cron: "52 20 * * *"  # 23:52 Türkiye
+    - cron: "57 20 * * *"  # 23:57 backup
+    - cron: "2 21 * * *"   # 00:02 backup (next calendar day)
 
 permissions:
   contents: write
