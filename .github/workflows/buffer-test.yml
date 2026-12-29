@@ -4,10 +4,9 @@ on:
   pull_request:
   push:
   workflow_dispatch:
-  # One-off verification window: :16 UTC is :16 Türkiye time (UTC+3) tonight.
-  # Restore the regular schedule after this test.
+  # Regular checks at :03, :13 and :43 Türkiye time (UTC+3).
   schedule:
-    - cron: "16 * * * *"
+    - cron: "3,13,43 * * * *"
 
 permissions:
   contents: write
