@@ -143,36 +143,32 @@ def main():
     now = datetime.now(TZ)
 
     today = now.date()
-    # Six daily posting windows in Europe/Istanbul. Each window ends when the
-    # next one begins, so adjacent windows cannot claim the same run.
+    # Four daily Buffer queue slots. The bot runs four minutes before
+    # each Buffer publication time, so Buffer can pick the intended next slot.
     slots = [
-        (4 * 60 + 19, 0, "morning"),
-        (6 * 60 + 19, 4, "early_morning"),
-        (11 * 60 + 19, 1, "afternoon"),
-        (15 * 60 + 19, 2, "late_afternoon"),
-        (19 * 60 + 19, 3, "evening_early"),
-        (22 * 60 + 19, 5, "late_evening"),
+        (4 * 60 + 19, 0, "04_19"),
+        (14 * 60 + 19, 1, "14_19"),
+        (17 * 60 + 19, 2, "17_19"),
+        (23 * 60 + 19, 3, "23_19"),
     ]
     current_minute = now.hour * 60 + now.minute
 
-    # The 23:52 slot remains eligible until the next day's 04:19 slot.
-    if current_minute >= slots[-1][0]:
-        due = slots[-1]
-        slot_date = today
-    elif current_minute < slots[0][0]:
-        due = slots[-1]
-        slot_date = today.fromordinal(today.toordinal() - 1)
-    else:
-        due = next(
-            (slots[i] for i in range(len(slots) - 1)
-             if slots[i][0] <= current_minute < slots[i + 1][0]),
-            None
-        )
-        slot_date = today
+    # Match the intended trigger at target time minus four minutes.
+    # Allow up to 10 minutes of runner/dispatch delay, but never select an
+    # unrelated slot later in the day.
+    due = None
+    slot_date = today
+    for target_minute, slot, slot_name in slots:
+        trigger_minute = target_minute - 4
+        delay = current_minute - trigger_minute
+        if 0 <= delay <= 10:
+            due = (target_minute, slot, slot_name)
+            break
 
     if due is None:
-        print("Outside all publication windows; nothing to publish.")
+        print("Not within a scheduled posting window; nothing to publish.")
         return
+
     if slot_date < START_DATE:
         print("Before the configured start date; nothing to publish.")
         return
@@ -180,7 +176,7 @@ def main():
     target_minute, slot, slot_name = due
     day_number = (slot_date - START_DATE).days
     key = f"{slot_date.isoformat()}-{slot_name}"
-    # Six distinct posts per day; Buffer places each one in the next queue slot.
+    # Four distinct posts per day, one for each Buffer publication slot.
     content_index = day_number * len(slots) + slot
     text = POSTS[content_index % len(POSTS)]
 
