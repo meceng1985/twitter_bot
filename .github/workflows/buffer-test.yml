@@ -6,9 +6,10 @@ on:
   workflow_dispatch:
   repository_dispatch:
     types: [retention-post]
-  # Check every 30 minutes. The Python script selects the currently due posting slot.
+  # Check every 5 minutes; the script publishes only once per daily slot.
+  # Avoid minute 0 to reduce congestion on GitHub scheduled-workflow queues.
   schedule:
-    - cron: "0,30 * * * *"
+    - cron: "3-58/5 * * * *"
 
 permissions:
   contents: write
