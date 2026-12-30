@@ -25,7 +25,7 @@ POSTS = [
     "Your parents were lucky to have you. Do not waste your life force chasing empty pleasure. You are here to build something that outlives you and help the next generation reach the stars. Practice semen retention. Use your energy wisely and make your life count.",
     "Embrace celibacy. Don't chase promiscuous people just to be in a relationship. Never trade your standards for temporary pleasure. Stay disciplined. Semen retention brings better options.\nPurify yourself first, then watch in awe as everything comes together at the perfect time.",
     "One bad trade driven by emotions could wipe out years of success in trading.\n\nLikewise, don't trade your discipline, self-respect, and long-term power for a few seconds of pleasure.\n\nStay in control. Stay on semen retention.",
-    "Every time you refuse an old habit, you reinforce a new decision. Keep going with semen retention.",
+    "Every time you refuse an old habit, you reinforce a new decision. Day by day, semen retention becomes easier.\n\nYour mind begins to rewire itself. You'll notice a shift in how you carry yourself, how people perceive you, and how little you care about their worthless opinions.",
     "Most men obey every urge and call it freedom. Prove you are different. Stop letting porn, pleasure, and impulse dictate your day. Take control. Practice semen retention. Become harder to distract, harder to manipulate, and harder to break.",
     "Stay pure. Stay deliberate. Stay on your semen retention journey.",
     "Discipline is built in private. Keep your semen retention commitment when nobody is watching.",
