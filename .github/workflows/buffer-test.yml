@@ -9,7 +9,7 @@ on:
   # Check every 5 minutes; the script publishes only once per daily slot.
   # Avoid minute 0 to reduce congestion on GitHub scheduled-workflow queues.
   schedule:
-    - cron: "3-58/5 * * * *"
+    - cron: "*/5 * * * *"
 
 permissions:
   contents: write
@@ -19,6 +19,16 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  cron_probe:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm GitHub scheduled trigger
+        run: |
+          echo "SCHEDULE_TRIGGERED"
+          echo "UTC time: $(date -u --iso-8601=seconds)"
+          echo "Event: $GITHUB_EVENT_NAME"
+
   publish:
     if: github.event_name == 'schedule' || github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-now]'))
     runs-on: ubuntu-latest
