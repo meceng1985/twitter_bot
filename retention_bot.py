@@ -195,7 +195,16 @@ def main():
         print("DRY RUN: nothing was sent to Buffer.")
         return
 
-    result = publish(text)
+    try:
+        result = publish(text)
+    except RuntimeError as exc:
+        # Buffer rejects identical content if it is already queued or was sent
+        # on this channel within 24 hours. Treat that as handled, not a crash.
+        if "same content is already scheduled or was sent" in str(exc).lower():
+            save_state(key)
+            print("Duplicate already exists in Buffer; marked this slot as handled.")
+            return
+        raise
     save_state(key)
     print("Added to the existing Buffer queue. Post ID:", result["id"])
     print("Buffer scheduled time (UTC):", result.get("dueAt"))
