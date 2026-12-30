@@ -144,14 +144,14 @@ def main():
 
     today = now.date()
     # Six daily posting windows in Europe/Istanbul. Each window ends when the
-    # next one begins, so 22:19 and 23:03 cannot claim the same run.
+    # next one begins, so adjacent windows cannot claim the same run.
     slots = [
         (4 * 60 + 19, 0, "morning"),
         (6 * 60 + 19, 4, "early_morning"),
         (11 * 60 + 19, 1, "afternoon"),
-        (15 * 60 + 40, 2, "late_afternoon"),
-        (21 * 60 + 5, 3, "evening_early"),
-        (23 * 60 + 52, 5, "late_evening"),
+        (15 * 60 + 19, 2, "late_afternoon"),
+        (19 * 60 + 19, 3, "evening_early"),
+        (22 * 60 + 19, 5, "late_evening"),
     ]
     current_minute = now.hour * 60 + now.minute
 
