@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
   repository_dispatch:
     types: [retention-post]
-  # Standard five-minute schedule. cron_probe confirms GitHub emits the event.
+  # Offset ten-minute cadence avoids the busiest top-of-hour scheduling window.
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "7,17,27,37,47,57 * * * *"
 
 permissions:
   contents: write
@@ -39,7 +39,7 @@ jobs:
         run: python retention_bot.py
         env:
           BUFFER_ACCESS_TOKEN: ${{ secrets.BUFFER_ACCESS_TOKEN }}
-          DRY_RUN: ${{ (github.event_name == 'schedule' || github.event_name == 'repository_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-now]'))) && 'false' || 'true' }}
+          DRY_RUN: ${{ (github.event_name == 'schedule' || github.event_name == 'repository_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-now]')) ) && 'false' || 'true' }}
 
       - name: Save publication history
         if: github.event_name == 'schedule' || github.event_name == 'repository_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-now]'))
