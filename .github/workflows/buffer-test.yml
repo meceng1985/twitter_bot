@@ -6,9 +6,6 @@ on:
   workflow_dispatch:
   repository_dispatch:
     types: [retention-post]
-  # Offset ten-minute cadence avoids the busiest top-of-hour scheduling window.
-  schedule:
-    - cron: "7,17,27,37,47,57 * * * *"
 
 permissions:
   contents: write
@@ -18,18 +15,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  cron_probe:
-    if: github.event_name == 'schedule'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Confirm GitHub scheduled trigger
-        run: |
-          echo "SCHEDULE_TRIGGERED"
-          echo "UTC time: $(date -u --iso-8601=seconds)"
-          echo "Event: $GITHUB_EVENT_NAME"
-
   publish:
-    if: github.event_name == 'schedule' || github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-now]'))
+    if: github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-now]'))
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -39,10 +26,10 @@ jobs:
         run: python retention_bot.py
         env:
           BUFFER_ACCESS_TOKEN: ${{ secrets.BUFFER_ACCESS_TOKEN }}
-          DRY_RUN: ${{ (github.event_name == 'schedule' || github.event_name == 'repository_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-now]')) ) && 'false' || 'true' }}
+          DRY_RUN: ${{ (github.event_name == 'repository_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-now]')) ) && 'false' || 'true' }}
 
       - name: Save publication history
-        if: github.event_name == 'schedule' || github.event_name == 'repository_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-now]'))
+        if: github.event_name == 'repository_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-now]'))
         run: |
           if [ -f posted_retention.json ]; then
             git config user.name "github-actions[bot]"
