@@ -31,7 +31,9 @@ POSTS = [
     "You can never hide from higher powers. They see every choice you make. When you stray from your path, the signs are not punishments, but warnings meant to guide you back.
 
 Return to the path of the One who created you, and let that path lead you to your true purpose.",
-    "Semen retention demands consistency, not perfection. If you stumble, learn, reset, and continue.",
+    "Evil forces will test you and try to lead you away from the right path. When you stumble, learn their tactics, strengthen your resolve, and keep moving. God rewards those who remain faithful to their path.
+
+This is why semen retention can bring you a kind of luck you can't explain.",
     "Do not let a temporary urge overrule a promise you made to yourself. Semen retention means staying in control.",
     "Porn isn't a requirement. It's a population control tool, designed to drain your soul, keep you distracted, and discourage you from reproducing. It's never truly free. They profit from keeping people addicted and easy to control.\n\nTime to wake up, brother. Choose semen retention.",
     "One urge. One decision. One more day of semen retention. Keep your word.",
