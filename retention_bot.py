@@ -146,10 +146,10 @@ def main():
     # Four daily Buffer queue slots. The bot runs four minutes before
     # each Buffer publication time, so Buffer can pick the intended next slot.
     slots = [
-        (4 * 60 + 19, 0, "04_19"),
-        (14 * 60 + 19, 1, "14_19"),
-        (17 * 60 + 19, 2, "17_19"),
-        (23 * 60 + 19, 3, "23_19"),
+        (1 * 60 + 19, 0, "01_19"),
+        (4 * 60 + 19, 1, "04_19"),
+        (18 * 60 + 19, 2, "18_19"),
+        (22 * 60 + 19, 3, "22_19"),
     ]
     current_minute = now.hour * 60 + now.minute
 
