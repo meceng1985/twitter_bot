@@ -28,11 +28,8 @@ POSTS = [
     "Every time you refuse an old habit, you reinforce a new decision. Day by day, semen retention becomes easier.\n\nYour mind begins to rewire itself. You'll notice a shift in how you carry yourself, how people perceive you, and how little you care about their worthless opinions.",
     "Most men obey every urge and call it freedom. Prove you are different. Stop letting porn, pleasure, and impulse dictate your day. Take control. Practice semen retention. Become harder to distract, harder to manipulate, and harder to break.",
     "Stay pure. Stay deliberate. Stay on your semen retention journey.",
-    "You can never hide from higher powers. They see every choice you make. When you stray from your path, the signs are not punishments, but warnings meant to guide you back.
-
-Return to the path of the One who created you, and let that path lead you to your true purpose.",
-    "Evil forces will test you and try to lead you away from the right path. When you stumble, learn their tactics, strengthen your resolve,and keep moving. God rewards those who remain faithful to their path.
-This is why semen retention can bring you a kind of luck you can't explain.",
+    "You can never hide from higher powers. They see every choice you make. When you stray from your path, the signs are not punishments, but warnings meant to guide you back.\n\nReturn to the path of the One who created you, and let that path lead you to your true purpose.",
+    "Evil forces will test you and try to lead you away from the right path. When you stumble, learn their tactics, strengthen your resolve,and keep moving. God rewards those who remain faithful to their path.\nThis is why semen retention can bring you a kind of luck you can't explain.",
     "Do not let a temporary urge overrule a promise you made to yourself. Semen retention means staying in control.",
     "Porn isn't a requirement. It's a population control tool, designed to drain your soul, keep you distracted, and discourage you from reproducing. It's never truly free. They profit from keeping people addicted and easy to control.\n\nTime to wake up, brother. Choose semen retention.",
     "One urge. One decision. One more day of semen retention. Keep your word.",
