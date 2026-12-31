@@ -177,7 +177,9 @@ def main():
     day_number = (slot_date - START_DATE).days
     key = f"{slot_date.isoformat()}-{slot_name}"
     # Four distinct posts per day, one for each Buffer publication slot.
-    content_index = day_number * len(slots) + slot
+    # Offset the calendar sequence by one so the next slot resumes at POSTS[9],
+    # after reconciling the posts already published outside the original schedule.
+    content_index = day_number * len(slots) + slot - 1
     text = POSTS[content_index % len(POSTS)]
 
     print("Semen Retention English X content bot")
