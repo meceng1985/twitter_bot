@@ -31,7 +31,7 @@ POSTS = [
     "Discipline is built in private. Keep your semen retention commitment when nobody is watching.",
     "Semen retention demands consistency, not perfection. If you stumble, learn, reset, and continue.",
     "Do not let a temporary urge overrule a promise you made to yourself. Semen retention means staying in control.",
-    "Porn is not a requirement. Masturbation is not an order. Choose your path. Choose semen retention.",
+    "Porn isn't a requirement. It's a population control tool, designed to drain your soul, keep you distracted, and discourage you from reproducing. It's never truly free. They profit from keeping people addicted and easy to control.\n\nTime to wake up, brother. Choose semen retention.",
     "One urge. One decision. One more day of semen retention. Keep your word.",
     "Stay away from triggers that pull you away from your semen retention commitment. Make discipline easier.",
     "Semen retention is a choice to live with intention. Put your energy into work, training, learning, and purpose.",
