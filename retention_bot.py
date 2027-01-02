@@ -10,7 +10,8 @@ BUFFER_TOKEN = os.environ.get("BUFFER_ACCESS_TOKEN")
 # Reuse the existing Buffer channel connected to the user's current X account.
 CHANNEL_ID = "6b08814e8541f09ecbb45907"
 STATE_FILE = "posted_retention.json"
-START_DATE = date(2026, 12, 29)
+START_DATE = date(2027, 1, 2)
+POST_INDEX_OFFSET = 17  # Continue with the next unpublished post on Jan 2.
 TZ = ZoneInfo("Europe/Istanbul")
 DRY_RUN = os.environ.get("DRY_RUN", "true").lower() == "true"
 
@@ -143,13 +144,11 @@ def main():
     now = datetime.now(TZ)
 
     today = now.date()
-    # Four daily Buffer queue slots. The bot runs four minutes before
+    # Two daily Buffer queue slots. The bot runs four minutes before
     # each Buffer publication time, so Buffer can pick the intended next slot.
     slots = [
-        (1 * 60 + 19, 0, "01_19"),
-        (4 * 60 + 19, 1, "04_19"),
-        (18 * 60 + 19, 2, "18_19"),
-        (22 * 60 + 19, 3, "22_19"),
+        (14 * 60 + 19, 0, "14_19"),
+        (22 * 60 + 19, 1, "22_19"),
     ]
     current_minute = now.hour * 60 + now.minute
 
@@ -176,10 +175,8 @@ def main():
     target_minute, slot, slot_name = due
     day_number = (slot_date - START_DATE).days
     key = f"{slot_date.isoformat()}-{slot_name}"
-    # Four distinct posts per day, one for each Buffer publication slot.
-    # Offset the calendar sequence by one so the next slot resumes at POSTS[9],
-    # after reconciling the posts already published outside the original schedule.
-    content_index = day_number * len(slots) + slot - 1
+    # Two distinct posts per day, continuing from the next unpublished post.
+    content_index = POST_INDEX_OFFSET + day_number * len(slots) + slot
     text = POSTS[content_index % len(POSTS)]
 
     print("Semen Retention English X content bot")
