@@ -144,11 +144,11 @@ def main():
     now = datetime.now(TZ)
 
     today = now.date()
-    # Two daily Buffer queue slots. The bot runs four minutes before
-    # each Buffer publication time, so Buffer can pick the intended next slot.
+    # Two nightly/early-morning Buffer queue slots. The bot runs four minutes
+    # before each Buffer publication time, so Buffer can pick the intended next slot.
     slots = [
-        (14 * 60 + 19, 0, "14_19"),
-        (22 * 60 + 19, 1, "22_19"),
+        (2 * 60 + 19, 0, "02_19"),
+        (5 * 60 + 19, 1, "05_19"),
     ]
     current_minute = now.hour * 60 + now.minute
 
